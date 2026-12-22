@@ -1,5 +1,5 @@
 use evalexpr::*;
-use std::io::{self, Write};
+use std::{io::{self, Write}, vec};
 
 fn print_n_flush(print_value: &String) {
     print!("{}", print_value);
@@ -15,18 +15,33 @@ fn input_with_context(print_value: &String, inp: &mut String) {
     input(inp)
 }
 
+fn get_evaluation(value: &String) -> Result<Value, EvalexprError> {
+    return eval(value.as_str());
+}
+
 fn main() {
-    let mut user_input_original = String::new();
-    let mut user_input: String;
 
-    input_with_context(&":".to_string(), &mut user_input_original);
-    user_input = user_input_original.trim().to_string();
+    let history: Vec<String> = vec![];
+    let defined_variables: Vec<String> = vec![];
     
-    let expr = eval(&user_input.as_str());
-    let value = match  expr {
-        Ok(n) => &n.to_string(),
-        Err(_) => &"eval error".to_string()
-    };
 
-    println!("expr : {}", value);
+    loop {
+        let mut user_input_original = String::new();
+        input_with_context(&":".to_string(), &mut user_input_original);
+        let user_input = user_input_original.trim().to_string();
+        if user_input.is_empty() {
+            continue
+        }
+        let expr = get_evaluation(&user_input);
+
+        match expr {
+            Ok(n) => println!("={}", &n.to_string()),
+            Err(e) => {
+                
+                print!("{}\n", e.to_string())
+            }
+        };
+    }
+
+    
 }
