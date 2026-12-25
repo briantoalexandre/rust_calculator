@@ -23,7 +23,7 @@ fn main() {
 
     let mut history: Vec<String> = vec![];
     let mut history_value: String = String::new();
-    let defined_variables: Vec<String> = vec![];
+    //let defined_variables: Vec<String> = vec![];
 
     
     loop {
@@ -74,6 +74,8 @@ fn main() {
                                 } else {
                                     println!("Doesn't exist");
                                 }
+                            } else if &user_input == "!!" {
+                                    history_value = history.get(history.len()-1).unwrap().to_string();
                             } else {
                                 println!("Invalid");
                             }
