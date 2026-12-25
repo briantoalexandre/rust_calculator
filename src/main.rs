@@ -22,19 +22,20 @@ fn get_evaluation(value: &String) -> Result<Value, EvalexprError> {
 fn main() {
 
     let mut history: Vec<String> = vec![];
-    let history_value: String = String::new();
+    let mut history_value: String = String::new();
     let defined_variables: Vec<String> = vec![];
 
     
     loop {
         let mut user_input_original = String::new();
-        input_with_context(&":".to_string(), &mut user_input_original);
 
         let user_input: String;
         if history_value.is_empty() {
+            input_with_context(&":".to_string(), &mut user_input_original);
             user_input = user_input_original.trim().to_string();
         } else {
             user_input = history_value.clone();
+            history_value = String::new();
         }
 
         if user_input.is_empty() {
@@ -45,8 +46,8 @@ fn main() {
         match expr {
             Ok(n) => {
                 println!("={}", &n.to_string());
+                
                 history.push(user_input.clone());
-
             },
             Err(e) => {
                 match user_input.as_str() {
@@ -61,11 +62,26 @@ fn main() {
                     },
 
                     character if character.starts_with("!") => {
-                        let is_valid = match user_input.as_str().parse().unwrap() {
-                            Ok(n) => true,
-                            Err(_) => false,
+                        if !history.is_empty() {
+                            let is_valid = match &user_input[1..].parse::<usize>() {
+                                Ok(_) => true,
+                                Err(_) => false,
+                            };
+                            if is_valid {
+                                let index: usize = user_input[1..].parse::<usize>().unwrap();
+                                if (0..history.len()).contains(&index) {
+                                    history_value = history.get(index).unwrap().to_string();
+                                } else {
+                                    println!("Doesn't exist");
+                                }
+                            } else {
+                                println!("Invalid");
+                            }
+                        } else {
+                            println!("history is empty");
                         }
-                    }
+                    },
+
                     _ => println!("{}", e.to_string())
                 }
             }
