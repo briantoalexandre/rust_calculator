@@ -59,6 +59,13 @@ fn main() {
                             println!("history is empty");
                         }
                     },
+
+                    character if character.starts_with("!") => {
+                        let is_valid = match user_input.as_str().parse().unwrap() {
+                            Ok(n) => true,
+                            Err(_) => false,
+                        }
+                    }
                     _ => println!("{}", e.to_string())
                 }
             }
